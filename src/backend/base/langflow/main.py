@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import platform
 import re
 import sys
 import tempfile
@@ -104,6 +105,10 @@ GZIP_ALREADY_COMPRESSED_CONTENT_TYPES = (
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 )
 GZIP_EXCLUDED_CONTENT_TYPES = (*DEFAULT_EXCLUDED_CONTENT_TYPES, *GZIP_ALREADY_COMPRESSED_CONTENT_TYPES)
+
+# Set Windows-specific event loop policy when running the app directly
+if platform.system() == "Windows":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore[attr-defined]
 
 
 async def log_exception_to_telemetry(exc: Exception, context: str) -> None:
